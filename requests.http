@@ -1,0 +1,65 @@
+### Connexion admin
+# @name login
+POST http://localhost:8888/auth/login
+Content-Type: application/json
+
+{"username": "admin", "password": "admin123"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### Profil courant
+GET http://localhost:8888/auth/me
+Authorization: Bearer {{token}}
+
+### Inscription d'un nouvel utilisateur (rôle USER)
+POST http://localhost:8888/auth/register
+Content-Type: application/json
+
+{"username": "etudiant", "password": "secret123"}
+
+### Livres
+GET http://localhost:8888/api/books
+Authorization: Bearer {{token}}
+
+### Recherche par catégorie
+GET http://localhost:8888/api/books?category=INFORMATIQUE
+Authorization: Bearer {{token}}
+
+### Ajouter un livre (ADMIN)
+POST http://localhost:8888/api/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"isbn": "9782070413119", "title": "Les Misérables", "author": "Victor Hugo",
+ "category": "ROMAN", "publicationYear": 1862, "language": "FR", "totalCopies": 2}
+
+### Adhérents
+GET http://localhost:8888/api/members
+Authorization: Bearer {{token}}
+
+### Ajouter un adhérent (ADMIN)
+POST http://localhost:8888/api/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"firstName": "Mehdi", "lastName": "Jaziri", "email": "mehdi.jaziri@example.com",
+ "phone": "+216 22 333 444", "membershipType": "STUDENT"}
+
+### Emprunter (loan-service -> member-service + book-service)
+POST http://localhost:8888/api/loans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"bookId": 4, "memberId": 1, "durationDays": 14}
+
+### Emprunts d'un adhérent
+GET http://localhost:8888/api/loans/member/1
+Authorization: Bearer {{token}}
+
+### Retour
+PUT http://localhost:8888/api/loans/1/return
+Authorization: Bearer {{token}}
+
+### Tous les emprunts (ADMIN)
+GET http://localhost:8888/api/loans
+Authorization: Bearer {{token}}

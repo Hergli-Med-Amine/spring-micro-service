@@ -1,0 +1,54 @@
+# Lancement complet avec MySQL :  mvn clean package -DskipTests && docker compose up --build
+x-service: &service
+  restart: on-failure
+  environment: &env
+    EUREKA_URL: http://discovery-service:8761/eureka
+    SPRING_PROFILES_ACTIVE: mysql
+    DB_HOST: mysql
+    DB_USER: root
+    DB_PASSWORD: root
+    JWT_SECRET: bXktc3VwZXItc2VjcmV0LWtleS1mb3ItbGlicmFyeS1taWNyb3NlcnZpY2VzLWp3dC0yMDI2
+  depends_on:
+    mysql:
+      condition: service_healthy
+    discovery-service:
+      condition: service_started
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  discovery-service:
+    build: { context: ., args: { SERVICE: discovery-service } }
+    ports: ["8761:8761"]
+
+  auth-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: auth-service } }
+
+  book-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: book-service } }
+
+  member-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: member-service } }
+
+  loan-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: loan-service } }
+
+  gateway-service:
+    build: { context: ., args: { SERVICE: gateway-service } }
+    ports: ["8888:8888"]
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      JWT_SECRET: bXktc3VwZXItc2VjcmV0LWtleS1mb3ItbGlicmFyeS1taWNyb3NlcnZpY2VzLWp3dC0yMDI2
+    depends_on: [discovery-service]
