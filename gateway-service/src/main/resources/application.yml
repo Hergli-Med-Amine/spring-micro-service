@@ -10,21 +10,21 @@ spring:
           uri: lb://AUTH-SERVICE
           predicates:
             - Path=/auth/**
-        - id: book-service
-          uri: lb://BOOK-SERVICE
+        - id: car-service
+          uri: lb://CAR-SERVICE
           predicates:
-            - Path=/api/books/**
-        - id: member-service
-          uri: lb://MEMBER-SERVICE
+            - Path=/api/cars/**
+        - id: customer-service
+          uri: lb://CUSTOMER-SERVICE
           predicates:
-            - Path=/api/members/**
-        - id: loan-service
-          uri: lb://LOAN-SERVICE
+            - Path=/api/customers/**
+        - id: rental-service
+          uri: lb://RENTAL-SERVICE
           predicates:
-            - Path=/api/loans/**
+            - Path=/api/rentals/**
 
 jwt:
-  secret: ${JWT_SECRET:bXktc3VwZXItc2VjcmV0LWtleS1mb3ItbGlicmFyeS1taWNyb3NlcnZpY2VzLWp3dC0yMDI2}
+  secret: ${JWT_SECRET:Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=}
 
 eureka:
   client:

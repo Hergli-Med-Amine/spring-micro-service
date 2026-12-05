@@ -11,20 +11,20 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.library</groupId>
-    <artifactId>library-microservices</artifactId>
+    <groupId>com.carrental</groupId>
+    <artifactId>car-rental-microservices</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
-    <name>library-microservices</name>
-    <description>Gestion de bibliothèque - architecture micro-services</description>
+    <name>car-rental-microservices</name>
+    <description>Agence de location de voitures - architecture micro-services</description>
 
     <modules>
         <module>discovery-service</module>
         <module>gateway-service</module>
         <module>auth-service</module>
-        <module>book-service</module>
-        <module>member-service</module>
-        <module>loan-service</module>
+        <module>car-service</module>
+        <module>customer-service</module>
+        <module>rental-service</module>
     </modules>
 
     <properties>

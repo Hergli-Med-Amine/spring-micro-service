@@ -23,7 +23,7 @@ spring:
         web-allow-others: true
 
 jwt:
-  secret: ${JWT_SECRET:bXktc3VwZXItc2VjcmV0LWtleS1mb3ItbGlicmFyeS1taWNyb3NlcnZpY2VzLWp3dC0yMDI2}
+  secret: ${JWT_SECRET:Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=}
 
 eureka:
   client:

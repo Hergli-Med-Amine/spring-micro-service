@@ -1,6 +1,7 @@
-# Gestion de Bibliothèque — Architecture Micro-services (Spring Boot / Spring Cloud)
+# Agence de Location de Voitures — Architecture Micro-services (Spring Boot / Spring Cloud)
 
-Application de gestion d'une bibliothèque : **livres**, **adhérents** et **emprunts**.
+Application de gestion d'une agence de location de voitures : **parc automobile**, **clients**
+(avec permis de conduire) et **contrats de location** (départ, retour, kilométrage, facturation).
 
 ## Architecture
 
@@ -13,53 +14,63 @@ Application de gestion d'une bibliothèque : **livres**, **adhérents** et **emp
                  │   gateway-service     │ :8888  (validation JWT + routage lb://)
                  └──┬──────┬──────┬──────┬┘
                     │      │      │      │
-          /auth/**  │      │      │      │ /api/loans/**
-      ┌─────────────▼┐ ┌───▼──────────┐ ┌▼─────────────┐ ┌▼─────────────┐
-      │ auth-service │ │ book-service │ │member-service│ │ loan-service │
-      │    :8081     │ │    :8082     │ │    :8083     │ │    :8084     │
-      │  AppUser     │ │    Book      │ │   Member     │ │    Loan      │
-      └──────────────┘ └──────▲───────┘ └──────▲───────┘ └──┬───────────┘
-                              │   OpenFeign (synchrone)     │
-                              └────────────────┴────────────┘
+          /auth/**  │      │      │      │ /api/rentals/**
+      ┌─────────────▼┐ ┌───▼──────────┐ ┌▼───────────────┐ ┌▼──────────────┐
+      │ auth-service │ │ car-service  │ │customer-service│ │rental-service │
+      │    :8081     │ │    :8082     │ │     :8083      │ │    :8084      │
+      │  AppUser     │ │     Car      │ │   Customer     │ │    Rental     │
+      └──────────────┘ └──────▲───────┘ └───────▲────────┘ └──┬────────────┘
+                              │    OpenFeign (synchrone)      │
+                              └─────────────────┴─────────────┘
 ```
 
-| Module              | Port | Rôle                                                         | Entité   | Flyway |
-|---------------------|------|--------------------------------------------------------------|----------|--------|
-| `discovery-service` | 8761 | Annuaire Eureka                                              | —        | —      |
-| `gateway-service`   | 8888 | Point d'entrée unique, vérifie le JWT, route vers les services | —      | —      |
-| `auth-service`      | 8081 | Inscription / connexion, émission des JWT                    | `AppUser`| ✅ V1-V2 |
-| `book-service`      | 8082 | Catalogue des livres + gestion du stock d'exemplaires         | `Book`   | ✅ V1-V3 |
-| `member-service`    | 8083 | Adhérents et type d'abonnement                                | `Member` | ✅ V1-V2 |
-| `loan-service`      | 8084 | Emprunts / retours (appelle book & member)                    | `Loan`   | ✅ V1-V2 |
+| Module              | Port | Rôle                                                              | Entité    | Flyway   |
+|---------------------|------|-------------------------------------------------------------------|-----------|----------|
+| `discovery-service` | 8761 | Annuaire Eureka                                                   | —         | —        |
+| `gateway-service`   | 8888 | Point d'entrée unique, vérifie le JWT, route vers les services    | —         | —        |
+| `auth-service`      | 8081 | Inscription / connexion, émission des JWT                         | `AppUser` | ✅ V1-V2 |
+| `car-service`       | 8082 | Parc automobile : véhicules, statut (disponible / loué / entretien), kilométrage | `Car` | ✅ V1-V3 |
+| `customer-service`  | 8083 | Clients, permis de conduire, liste noire, éligibilité             | `Customer`| ✅ V1-V2 |
+| `rental-service`    | 8084 | Contrats de location : départ, retour, facturation                | `Rental`  | ✅ V1-V2 |
 
 ## Correspondance avec le cahier des charges
 
 | Exigence | Réalisation |
 |---|---|
-| ≥ 3 micro-services fonctionnels, ≥ 1 entité chacun | `book-service` (Book), `member-service` (Member), `loan-service` (Loan) + `auth-service` (AppUser) |
-| Migration BD par **Flyway** | `src/main/resources/db/migration/V*__*.sql` dans chaque service ; `ddl-auto: validate` → Hibernate ne crée **rien**, le schéma vient uniquement de Flyway. `book-service/V3` montre une évolution de schéma (ajout de colonne). |
-| Communication **synchrone** entre 2 MS | `loan-service` → `member-service` (GET adhérent) et → `book-service` (PUT `/borrow`, `/return`) via **OpenFeign** + Eureka (`loan-service/.../client/`). Le JWT est propagé par un `RequestInterceptor`, et les erreurs distantes (404/409) sont traduites par un `ErrorDecoder` (`FeignConfig`). |
-| Pattern **DTO** Présentation ↔ Métier | Dans `book-service`, `member-service` et `loan-service` : `dto/*RequestDTO`, `dto/*ResponseDTO`, `mapper/*Mapper`. Les contrôleurs ne voient jamais les entités JPA. |
+| ≥ 3 micro-services fonctionnels, ≥ 1 entité chacun | `car-service` (Car), `customer-service` (Customer), `rental-service` (Rental) + `auth-service` (AppUser) |
+| Migration BD par **Flyway** | `src/main/resources/db/migration/V*__*.sql` dans chaque service ; `ddl-auto: validate` → Hibernate ne crée **rien**, le schéma vient uniquement de Flyway. `car-service/V3__add_car_category.sql` illustre une évolution de schéma (ajout de colonne + reprise de données). |
+| Communication **synchrone** entre 2 MS | `rental-service` → `customer-service` (GET client, vérification d'éligibilité) et → `car-service` (PUT `/reserve`, `/release`) via **OpenFeign** + Eureka (`rental-service/.../client/`). Le JWT est propagé par un `RequestInterceptor`, et les erreurs distantes (404/409) sont traduites par un `ErrorDecoder` (`FeignConfig`). |
+| Pattern **DTO** Présentation ↔ Métier | Dans `car-service`, `customer-service` et `rental-service` : `dto/*RequestDTO`, `dto/*ResponseDTO`, `mapper/*Mapper`. Les contrôleurs ne voient jamais les entités JPA ; les DTO de sortie exposent des champs calculés par le métier (`label`, `age`, `licenseYears`, `eligibleToRent`, `distanceKm`, `late`…). |
 | Sécurité **JWT** | `auth-service` signe des JWT HS256 (claim `roles`). La **gateway** rejette toute requête sans JWT valide (sauf `/auth/login`, `/auth/register`), et **chaque service** est lui-même *resource server* (défense en profondeur) avec `@PreAuthorize` par rôle. |
 
-## Règles métier (loan-service)
+## Règles métier
 
-À la création d'un emprunt :
-1. l'adhérent doit exister (404 sinon) et être **actif** ;
-2. il ne doit pas dépasser sa limite d'emprunts (`STANDARD`=3, `STUDENT`=5, `PREMIUM`=10) ;
-3. il ne peut pas emprunter deux fois le même livre en même temps ;
-4. `book-service` décrémente le stock, ou répond **409** s'il n'y a plus d'exemplaire ;
-5. si l'enregistrement local échoue, une **compensation** rend l'exemplaire.
+**Éligibilité d'un client** (`customer-service`, `RentalEligibilityPolicy`) :
+- au moins **21 ans** ;
+- permis obtenu depuis au moins **2 ans** ;
+- pas sur **liste noire**.
+
+**Nouvelle location** (`rental-service`) :
+1. le client doit exister (404) et être éligible (409 sinon) ;
+2. un client ne peut avoir **qu'une seule location en cours** ;
+3. `car-service` passe le véhicule de `AVAILABLE` à `RENTED`, ou répond **409** s'il est déjà loué ou **en entretien** ;
+4. le contrat enregistre le prix journalier et le kilométrage de départ (instantané) ;
+5. si l'enregistrement local échoue, une **compensation** libère le véhicule.
+
+**Retour du véhicule** :
+- le kilométrage relevé ne peut pas être inférieur à celui du départ ;
+- `car-service` met à jour le kilométrage et remet le véhicule `AVAILABLE` ;
+- prix final = jours prévus × prix journalier + **jours de retard × prix journalier × 1,20** (pénalité de 20 %).
 
 ## Sécurité / rôles
 
 | Utilisateur (seed Flyway) | Mot de passe | Rôle  |
 |---|---|---|
-| `admin` | `admin123` | ADMIN |
+| `admin` | `admin123` | ADMIN (agent de l'agence) |
 | `user`  | `user123`  | USER  |
 
-- **ADMIN** : CRUD livres et adhérents, liste de tous les emprunts.
-- **USER** (et ADMIN) : consultation, emprunt, retour.
+- **ADMIN** : gestion du parc (ajout, modification, entretien), gestion des clients (liste noire), historique de toutes les locations.
+- **USER** (et ADMIN) : consultation, création d'une location, retour.
 - `/auth/register` crée un compte `USER`.
 
 La clé secrète (Base64, ≥ 256 bits) est partagée via la variable `JWT_SECRET` (valeur par défaut fournie pour le développement).
@@ -77,15 +88,15 @@ Puis, dans cet ordre (un terminal par service) :
 ```bash
 java -jar discovery-service/target/discovery-service-1.0.0.jar
 java -jar auth-service/target/auth-service-1.0.0.jar
-java -jar book-service/target/book-service-1.0.0.jar
-java -jar member-service/target/member-service-1.0.0.jar
-java -jar loan-service/target/loan-service-1.0.0.jar
+java -jar car-service/target/car-service-1.0.0.jar
+java -jar customer-service/target/customer-service-1.0.0.jar
+java -jar rental-service/target/rental-service-1.0.0.jar
 java -jar gateway-service/target/gateway-service-1.0.0.jar
 ```
 
 Par défaut chaque service utilise une base **H2 en mémoire** (mode MySQL) : console sur
-`http://localhost:808X/h2-console` (JDBC URL `jdbc:h2:mem:book_db`, etc.). La table
-`flyway_schema_history` montre les migrations appliquées.
+`http://localhost:808X/h2-console` (JDBC URL `jdbc:h2:mem:car_db`, `customer_db`, `rental_db`, `auth_db`).
+La table `flyway_schema_history` montre les migrations appliquées.
 
 ### Avec MySQL (profil `mysql`)
 
@@ -94,34 +105,40 @@ mvn clean package -DskipTests
 docker compose up --build
 ```
 
-ou en local : `java -jar book-service/target/book-service-1.0.0.jar --spring.profiles.active=mysql`
+ou en local : `java -jar car-service/target/car-service-1.0.0.jar --spring.profiles.active=mysql`
 (variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`).
 
-## Scénario de test (via la gateway :8888)
+## Scénario de démonstration (via la gateway :8888)
 
 Voir aussi [`requests.http`](requests.http) (IntelliJ / VS Code REST Client).
 
 ```bash
 # 1. Sans token -> 401
-curl -i http://localhost:8888/api/books
+curl -i http://localhost:8888/api/cars
 
 # 2. Connexion
 TOKEN=$(curl -s -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"admin123"}' \
   http://localhost:8888/auth/login | jq -r .accessToken)
 
-# 3. Catalogue
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8888/api/books
+# 3. Véhicules disponibles
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8888/api/cars?status=AVAILABLE"
 
-# 4. Emprunt (communication synchrone loan -> member + book)
+# 4. Location de la Polo (id 1) pour 3 jours par le client 1
+#    (rental-service -> customer-service + car-service)
 curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"bookId":4,"memberId":1,"durationDays":14}' http://localhost:8888/api/loans
+  -d '{"carId":1,"customerId":1,"days":3}' http://localhost:8888/api/rentals
 
-# 5. Le stock du livre 4 est passé à 0 ; un 2e emprunt donne 409
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8888/api/books/4
+# 5. La Polo est maintenant RENTED ; la relouer -> 409
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8888/api/cars/1
 
-# 6. Retour
-curl -X PUT -H "Authorization: Bearer $TOKEN" http://localhost:8888/api/loans/1/return
+# 6. Client 3 (permis récent) ou 4 (liste noire) -> 409
+curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"carId":2,"customerId":3,"days":2}' http://localhost:8888/api/rentals
+
+# 7. Retour avec relevé du compteur -> kilométrage mis à jour, prix final calculé
+curl -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"mileage":38920}' http://localhost:8888/api/rentals/1/return
 ```
 
 ## Endpoints
@@ -130,12 +147,32 @@ curl -X PUT -H "Authorization: Bearer $TOKEN" http://localhost:8888/api/loans/1/
 |---|---|---|
 | POST | `/auth/register`, `/auth/login` | public |
 | GET | `/auth/me` | authentifié |
-| GET | `/api/books?keyword=&category=` , `/api/books/{id}` | authentifié |
-| POST / PUT / DELETE | `/api/books`, `/api/books/{id}` | ADMIN |
-| PUT | `/api/books/{id}/borrow`, `/api/books/{id}/return` | authentifié (appelé par loan-service) |
-| GET | `/api/members`, `/api/members/{id}` | authentifié |
-| POST / PUT / DELETE / PATCH | `/api/members…`, `/{id}/activate`, `/{id}/deactivate` | ADMIN |
-| GET | `/api/loans` | ADMIN |
-| GET | `/api/loans/{id}`, `/api/loans/member/{memberId}` | authentifié |
-| POST | `/api/loans` | authentifié |
-| PUT | `/api/loans/{id}/return` | authentifié |
+| GET | `/api/cars?brand=&category=&status=`, `/api/cars/{id}` | authentifié |
+| POST / PUT / DELETE | `/api/cars`, `/api/cars/{id}` | ADMIN |
+| PATCH | `/api/cars/{id}/maintenance`, `/api/cars/{id}/maintenance/end` | ADMIN |
+| PUT | `/api/cars/{id}/reserve`, `/api/cars/{id}/release` | authentifié (appelé par rental-service) |
+| GET | `/api/customers?lastName=`, `/api/customers/{id}` | authentifié |
+| POST / PUT / DELETE | `/api/customers`, `/api/customers/{id}` | ADMIN |
+| PATCH | `/api/customers/{id}/blacklist`, `/api/customers/{id}/whitelist` | ADMIN |
+| GET | `/api/rentals`, `/api/rentals/car/{carId}` | ADMIN |
+| GET | `/api/rentals/{id}`, `/api/rentals/customer/{customerId}` | authentifié |
+| POST | `/api/rentals` | authentifié |
+| PUT | `/api/rentals/{id}/return` | authentifié |
+
+## Données de départ
+
+| id | Véhicule | Catégorie | Prix/jour | Statut |
+|---|---|---|---|---|
+| 1 | Volkswagen Polo 2022 | CITADINE | 90 | AVAILABLE |
+| 2 | Peugeot 208 2023 | CITADINE | 95 | AVAILABLE |
+| 3 | Hyundai Tucson 2024 | SUV | 180 | AVAILABLE |
+| 4 | Kia Picanto 2021 | CITADINE | 70 | MAINTENANCE |
+| 5 | Tesla Model 3 2025 | LUXE | 260 | AVAILABLE |
+| 6 | Renault Trafic 2022 | UTILITAIRE | 210 | AVAILABLE |
+
+| id | Client | Éligible |
+|---|---|---|
+| 1 | Amine Ben Salah | ✅ |
+| 2 | Sarra Trabelsi | ✅ |
+| 3 | Youssef Gharbi | ❌ permis obtenu en 2026 |
+| 4 | Karim Mansour | ❌ liste noire |

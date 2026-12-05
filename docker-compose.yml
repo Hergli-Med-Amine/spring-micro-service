@@ -7,7 +7,7 @@ x-service: &service
     DB_HOST: mysql
     DB_USER: root
     DB_PASSWORD: root
-    JWT_SECRET: bXktc3VwZXItc2VjcmV0LWtleS1mb3ItbGlicmFyeS1taWNyb3NlcnZpY2VzLWp3dC0yMDI2
+    JWT_SECRET: Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=
   depends_on:
     mysql:
       condition: service_healthy
@@ -33,22 +33,22 @@ services:
     <<: *service
     build: { context: ., args: { SERVICE: auth-service } }
 
-  book-service:
+  car-service:
     <<: *service
-    build: { context: ., args: { SERVICE: book-service } }
+    build: { context: ., args: { SERVICE: car-service } }
 
-  member-service:
+  customer-service:
     <<: *service
-    build: { context: ., args: { SERVICE: member-service } }
+    build: { context: ., args: { SERVICE: customer-service } }
 
-  loan-service:
+  rental-service:
     <<: *service
-    build: { context: ., args: { SERVICE: loan-service } }
+    build: { context: ., args: { SERVICE: rental-service } }
 
   gateway-service:
     build: { context: ., args: { SERVICE: gateway-service } }
     ports: ["8888:8888"]
     environment:
       EUREKA_URL: http://discovery-service:8761/eureka
-      JWT_SECRET: bXktc3VwZXItc2VjcmV0LWtleS1mb3ItbGlicmFyeS1taWNyb3NlcnZpY2VzLWp3dC0yMDI2
+      JWT_SECRET: Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=
     depends_on: [discovery-service]

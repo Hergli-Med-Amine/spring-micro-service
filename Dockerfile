@@ -1,4 +1,4 @@
-# Image générique : docker build --build-arg SERVICE=book-service -t book-service .
+# Image générique : docker build --build-arg SERVICE=car-service -t car-service .
 FROM eclipse-temurin:17-jre
 ARG SERVICE
 WORKDIR /app

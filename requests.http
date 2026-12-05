@@ -1,5 +1,4 @@
 ### Connexion admin
-# @name login
 POST http://localhost:8888/auth/login
 Content-Type: application/json
 
@@ -15,51 +14,72 @@ Authorization: Bearer {{token}}
 POST http://localhost:8888/auth/register
 Content-Type: application/json
 
-{"username": "etudiant", "password": "secret123"}
+{"username": "agent1", "password": "secret123"}
 
-### Livres
-GET http://localhost:8888/api/books
+### Tous les véhicules
+GET http://localhost:8888/api/cars
 Authorization: Bearer {{token}}
 
-### Recherche par catégorie
-GET http://localhost:8888/api/books?category=INFORMATIQUE
+### Recherche : SUV disponibles
+GET http://localhost:8888/api/cars?category=SUV&status=AVAILABLE
 Authorization: Bearer {{token}}
 
-### Ajouter un livre (ADMIN)
-POST http://localhost:8888/api/books
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{"isbn": "9782070413119", "title": "Les Misérables", "author": "Victor Hugo",
- "category": "ROMAN", "publicationYear": 1862, "language": "FR", "totalCopies": 2}
-
-### Adhérents
-GET http://localhost:8888/api/members
-Authorization: Bearer {{token}}
-
-### Ajouter un adhérent (ADMIN)
-POST http://localhost:8888/api/members
+### Ajouter un véhicule (ADMIN)
+POST http://localhost:8888/api/cars
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{"firstName": "Mehdi", "lastName": "Jaziri", "email": "mehdi.jaziri@example.com",
- "phone": "+216 22 333 444", "membershipType": "STUDENT"}
+{"registrationNumber": "227 TU 1000", "brand": "Dacia", "model": "Duster", "manufactureYear": 2025,
+ "fuelType": "DIESEL", "gearbox": "MANUELLE", "category": "SUV", "seats": 5,
+ "mileage": 1200, "dailyPrice": 120}
 
-### Emprunter (loan-service -> member-service + book-service)
-POST http://localhost:8888/api/loans
+### Envoyer un véhicule en entretien (ADMIN)
+PATCH http://localhost:8888/api/cars/2/maintenance
+Authorization: Bearer {{token}}
+
+### Fin d'entretien (ADMIN)
+PATCH http://localhost:8888/api/cars/2/maintenance/end
+Authorization: Bearer {{token}}
+
+### Clients
+GET http://localhost:8888/api/customers
+Authorization: Bearer {{token}}
+
+### Ajouter un client (ADMIN)
+POST http://localhost:8888/api/customers
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{"bookId": 4, "memberId": 1, "durationDays": 14}
+{"firstName": "Mehdi", "lastName": "Jaziri", "idCardNumber": "12345678",
+ "email": "mehdi.jaziri@example.com", "phone": "+216 22 333 444",
+ "birthDate": "1998-03-14", "licenseNumber": "TN-17/556677", "licenseIssueDate": "2017-07-01"}
 
-### Emprunts d'un adhérent
-GET http://localhost:8888/api/loans/member/1
+### Mettre un client sur liste noire (ADMIN)
+PATCH http://localhost:8888/api/customers/2/blacklist
 Authorization: Bearer {{token}}
 
-### Retour
-PUT http://localhost:8888/api/loans/1/return
+### Louer un véhicule (rental-service -> customer-service + car-service)
+POST http://localhost:8888/api/rentals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"carId": 1, "customerId": 1, "days": 3}
+
+### Locations d'un client
+GET http://localhost:8888/api/rentals/customer/1
 Authorization: Bearer {{token}}
 
-### Tous les emprunts (ADMIN)
-GET http://localhost:8888/api/loans
+### Retour du véhicule avec relevé du compteur
+PUT http://localhost:8888/api/rentals/1/return
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"mileage": 38920}
+
+### Historique d'un véhicule (ADMIN)
+GET http://localhost:8888/api/rentals/car/1
+Authorization: Bearer {{token}}
+
+### Toutes les locations (ADMIN)
+GET http://localhost:8888/api/rentals
 Authorization: Bearer {{token}}
