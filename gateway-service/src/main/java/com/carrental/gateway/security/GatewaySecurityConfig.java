@@ -31,6 +31,9 @@ public class GatewaySecurityConfig {
                 .authorizeExchange(ex -> ex
                         .pathMatchers("/auth/login", "/auth/register").permitAll()
                         .pathMatchers("/actuator/**").permitAll()
+                        // documentation Swagger agrégée
+                        .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/webjars/**",
+                                "/v3/api-docs/**", "/*/v3/api-docs").permitAll()
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtDecoder(jwtDecoder())))
                 .build();

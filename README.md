@@ -75,6 +75,34 @@ Application de gestion d'une agence de location de voitures : **parc automobile*
 
 La clé secrète (Base64, ≥ 256 bits) est partagée via la variable `JWT_SECRET` (valeur par défaut fournie pour le développement).
 
+## Base de données
+
+Chaque micro-service fonctionnel possède **sa propre base** (*database per service*) :
+`auth_db`, `car_db`, `customer_db`, `rental_db`.
+
+| Mode | SGBD | Activation |
+|---|---|---|
+| Par défaut (développement) | **H2 en mémoire**, mode compatibilité MySQL | rien à faire |
+| Profil `mysql` | **MySQL 8** | `--spring.profiles.active=mysql` ou `docker compose up` |
+
+Dans les deux cas, les tables sont créées et alimentées **uniquement par Flyway** (mêmes scripts SQL).
+⚠️ En mode H2 les données sont perdues à chaque redémarrage (les scripts Flyway les recréent).
+
+## Documentation Swagger / OpenAPI
+
+| Interface | URL |
+|---|---|
+| **Swagger UI agrégée** (tous les services, via la gateway) | http://localhost:8888/swagger-ui.html |
+| Swagger UI d'un service | http://localhost:8081/swagger-ui.html … http://localhost:8084/swagger-ui.html |
+| Spécification JSON | http://localhost:8888/{auth,car,customer,rental}-service/v3/api-docs |
+
+Utilisation :
+1. ouvrir la Swagger UI de la gateway, choisir `auth-service` dans la liste en haut à droite ;
+2. exécuter `POST /auth/login` (`admin` / `admin123`) et copier `accessToken` ;
+3. cliquer sur **Authorize**, coller le token ;
+4. choisir un autre service (`car-service`, `rental-service`…) et utiliser **Try it out** :
+   les requêtes passent par la gateway (`http://localhost:8888`) avec le JWT.
+
 ## Lancement
 
 Prérequis : Java 17+, Maven 3.9+.

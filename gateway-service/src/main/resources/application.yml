@@ -22,6 +22,34 @@ spring:
           uri: lb://RENTAL-SERVICE
           predicates:
             - Path=/api/rentals/**
+        # documentation OpenAPI de auth-service : /auth-service/v3/api-docs -> /v3/api-docs
+        - id: auth-service-docs
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/auth-service/v3/api-docs
+          filters:
+            - RewritePath=/auth-service/(?<path>.*), /$\{path}
+        # documentation OpenAPI de car-service : /car-service/v3/api-docs -> /v3/api-docs
+        - id: car-service-docs
+          uri: lb://CAR-SERVICE
+          predicates:
+            - Path=/car-service/v3/api-docs
+          filters:
+            - RewritePath=/car-service/(?<path>.*), /$\{path}
+        # documentation OpenAPI de customer-service : /customer-service/v3/api-docs -> /v3/api-docs
+        - id: customer-service-docs
+          uri: lb://CUSTOMER-SERVICE
+          predicates:
+            - Path=/customer-service/v3/api-docs
+          filters:
+            - RewritePath=/customer-service/(?<path>.*), /$\{path}
+        # documentation OpenAPI de rental-service : /rental-service/v3/api-docs -> /v3/api-docs
+        - id: rental-service-docs
+          uri: lb://RENTAL-SERVICE
+          predicates:
+            - Path=/rental-service/v3/api-docs
+          filters:
+            - RewritePath=/rental-service/(?<path>.*), /$\{path}
 
 jwt:
   secret: ${JWT_SECRET:Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=}
@@ -32,6 +60,22 @@ eureka:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
   instance:
     prefer-ip-address: true
+
+# Swagger UI agrégée : http://localhost:8888/swagger-ui.html
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: auth-service
+        url: /auth-service/v3/api-docs
+      - name: car-service
+        url: /car-service/v3/api-docs
+      - name: customer-service
+        url: /customer-service/v3/api-docs
+      - name: rental-service
+        url: /rental-service/v3/api-docs
 
 management:
   endpoints:
