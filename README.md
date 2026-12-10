@@ -126,6 +126,14 @@ Par défaut chaque service utilise une base **H2 en mémoire** (mode MySQL) : co
 `http://localhost:808X/h2-console` (JDBC URL `jdbc:h2:mem:car_db`, `customer_db`, `rental_db`, `auth_db`).
 La table `flyway_schema_history` montre les migrations appliquées.
 
+### Avec VS Code
+
+1. Installer les extensions recommandées (VS Code les propose à l'ouverture du dossier) :
+   *Extension Pack for Java*, *Spring Boot Extension Pack*, *REST Client*.
+2. Ouvrir le dossier racine, attendre la fin de l'import Maven (barre d'état « Java: Ready »).
+3. Onglet **Run and Debug** (Ctrl+Shift+D) → configuration **All services** → ▶.
+   Les 6 services démarrent ; ils apparaissent dans Eureka (http://localhost:8761) en ~30 s.
+
 ### Avec MySQL (profil `mysql`)
 
 ```bash
@@ -138,7 +146,7 @@ ou en local : `java -jar car-service/target/car-service-1.0.0.jar --spring.profi
 
 ## Scénario de démonstration (via la gateway :8888)
 
-Voir aussi [`requests.http`](requests.http) (IntelliJ / VS Code REST Client).
+Voir aussi [`requests.http`](requests.http) (extension VS Code *REST Client* : cliquer sur « Send Request », en commençant par la connexion).
 
 ```bash
 # 1. Sans token -> 401

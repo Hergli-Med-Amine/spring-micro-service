@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "discovery-service",
+      "request": "launch",
+      "mainClass": "com.carrental.discovery.DiscoveryServiceApplication",
+      "projectName": "discovery-service"
+    },
+    {
+      "type": "java",
+      "name": "auth-service",
+      "request": "launch",
+      "mainClass": "com.carrental.auth.AuthServiceApplication",
+      "projectName": "auth-service"
+    },
+    {
+      "type": "java",
+      "name": "car-service",
+      "request": "launch",
+      "mainClass": "com.carrental.car.CarServiceApplication",
+      "projectName": "car-service"
+    },
+    {
+      "type": "java",
+      "name": "customer-service",
+      "request": "launch",
+      "mainClass": "com.carrental.customer.CustomerServiceApplication",
+      "projectName": "customer-service"
+    },
+    {
+      "type": "java",
+      "name": "rental-service",
+      "request": "launch",
+      "mainClass": "com.carrental.rental.RentalServiceApplication",
+      "projectName": "rental-service"
+    },
+    {
+      "type": "java",
+      "name": "gateway-service",
+      "request": "launch",
+      "mainClass": "com.carrental.gateway.GatewayServiceApplication",
+      "projectName": "gateway-service"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "All services",
+      "configurations": [
+        "discovery-service",
+        "auth-service",
+        "car-service",
+        "customer-service",
+        "rental-service",
+        "gateway-service"
+      ],
+      "stopAll": true
+    }
+  ]
+}

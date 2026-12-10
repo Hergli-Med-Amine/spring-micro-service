@@ -1,31 +1,33 @@
-### Connexion admin
-POST http://localhost:8888/auth/login
+@gateway = http://localhost:8888
+@token = {{login.response.body.$.accessToken}}
+
+### Connexion admin (à exécuter en premier : le token est réutilisé par les autres requêtes)
+# @name login
+POST {{gateway}}/auth/login
 Content-Type: application/json
 
 {"username": "admin", "password": "admin123"}
 
-> {% client.global.set("token", response.body.accessToken); %}
-
 ### Profil courant
-GET http://localhost:8888/auth/me
+GET {{gateway}}/auth/me
 Authorization: Bearer {{token}}
 
 ### Inscription d'un nouvel utilisateur (rôle USER)
-POST http://localhost:8888/auth/register
+POST {{gateway}}/auth/register
 Content-Type: application/json
 
 {"username": "agent1", "password": "secret123"}
 
 ### Tous les véhicules
-GET http://localhost:8888/api/cars
+GET {{gateway}}/api/cars
 Authorization: Bearer {{token}}
 
 ### Recherche : SUV disponibles
-GET http://localhost:8888/api/cars?category=SUV&status=AVAILABLE
+GET {{gateway}}/api/cars?category=SUV&status=AVAILABLE
 Authorization: Bearer {{token}}
 
 ### Ajouter un véhicule (ADMIN)
-POST http://localhost:8888/api/cars
+POST {{gateway}}/api/cars
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -34,19 +36,19 @@ Content-Type: application/json
  "mileage": 1200, "dailyPrice": 120}
 
 ### Envoyer un véhicule en entretien (ADMIN)
-PATCH http://localhost:8888/api/cars/2/maintenance
+PATCH {{gateway}}/api/cars/2/maintenance
 Authorization: Bearer {{token}}
 
 ### Fin d'entretien (ADMIN)
-PATCH http://localhost:8888/api/cars/2/maintenance/end
+PATCH {{gateway}}/api/cars/2/maintenance/end
 Authorization: Bearer {{token}}
 
 ### Clients
-GET http://localhost:8888/api/customers
+GET {{gateway}}/api/customers
 Authorization: Bearer {{token}}
 
 ### Ajouter un client (ADMIN)
-POST http://localhost:8888/api/customers
+POST {{gateway}}/api/customers
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -55,31 +57,31 @@ Content-Type: application/json
  "birthDate": "1998-03-14", "licenseNumber": "TN-17/556677", "licenseIssueDate": "2017-07-01"}
 
 ### Mettre un client sur liste noire (ADMIN)
-PATCH http://localhost:8888/api/customers/2/blacklist
+PATCH {{gateway}}/api/customers/2/blacklist
 Authorization: Bearer {{token}}
 
 ### Louer un véhicule (rental-service -> customer-service + car-service)
-POST http://localhost:8888/api/rentals
+POST {{gateway}}/api/rentals
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"carId": 1, "customerId": 1, "days": 3}
 
 ### Locations d'un client
-GET http://localhost:8888/api/rentals/customer/1
+GET {{gateway}}/api/rentals/customer/1
 Authorization: Bearer {{token}}
 
 ### Retour du véhicule avec relevé du compteur
-PUT http://localhost:8888/api/rentals/1/return
+PUT {{gateway}}/api/rentals/1/return
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"mileage": 38920}
 
 ### Historique d'un véhicule (ADMIN)
-GET http://localhost:8888/api/rentals/car/1
+GET {{gateway}}/api/rentals/car/1
 Authorization: Bearer {{token}}
 
 ### Toutes les locations (ADMIN)
-GET http://localhost:8888/api/rentals
+GET {{gateway}}/api/rentals
 Authorization: Bearer {{token}}

@@ -1,6 +1,5 @@
 target/
 *.iml
 .idea/
-.vscode/
 *.log
 data/
