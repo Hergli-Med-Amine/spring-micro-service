@@ -1,5 +1,6 @@
 package com.carrental.rental.exception;
 
+import feign.FeignException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,6 +29,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponse> handleStatus(ResponseStatusException ex) {
         return build(HttpStatus.valueOf(ex.getStatusCode().value()), ex.getReason(), null);
+    }
+
+    /** Service distant injoignable ou en erreur (ex : pas encore enregistré dans Eureka). */
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<ErrorResponse> handleRemote(FeignException ex) {
+        String target = ex.request() != null ? ex.request().url() : "service distant";
+        return build(HttpStatus.SERVICE_UNAVAILABLE,
+                "Service indisponible (" + target + "), réessayez dans quelques secondes", null);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

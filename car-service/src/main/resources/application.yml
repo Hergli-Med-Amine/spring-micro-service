@@ -27,6 +27,8 @@ jwt:
 
 eureka:
   client:
+    # rafraîchit la liste des services toutes les 5 s (30 s par défaut) : utile au démarrage
+    registry-fetch-interval-seconds: 5
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
   instance:

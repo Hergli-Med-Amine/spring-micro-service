@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start MySQL (docker)",
+      "type": "shell",
+      "command": "docker compose up -d --wait mysql phpmyadmin",
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop MySQL (docker)",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build all (Maven)",
+      "type": "shell",
+      "command": "./mvnw clean package -DskipTests",
+      "windows": {
+        "command": ".\\mvnw.cmd clean package -DskipTests"
+      },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

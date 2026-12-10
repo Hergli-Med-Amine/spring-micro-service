@@ -78,15 +78,46 @@ La clé secrète (Base64, ≥ 256 bits) est partagée via la variable `JWT_SECRE
 ## Base de données
 
 Chaque micro-service fonctionnel possède **sa propre base** (*database per service*) :
-`auth_db`, `car_db`, `customer_db`, `rental_db`.
+`auth_db`, `car_db`, `customer_db`, `rental_db`. Les tables sont créées et alimentées
+**uniquement par Flyway** (mêmes scripts SQL pour H2 et MySQL).
 
 | Mode | SGBD | Activation |
 |---|---|---|
-| Par défaut (développement) | **H2 en mémoire**, mode compatibilité MySQL | rien à faire |
-| Profil `mysql` | **MySQL 8** | `--spring.profiles.active=mysql` ou `docker compose up` |
+| Par défaut | **H2 en mémoire** (données perdues à l'arrêt) | rien à faire |
+| Profil `mysql` | **MySQL 8.4 dans Docker** (données conservées dans le volume `mysql-data`) | `SPRING_PROFILES_ACTIVE=mysql` |
 
-Dans les deux cas, les tables sont créées et alimentées **uniquement par Flyway** (mêmes scripts SQL).
-⚠️ En mode H2 les données sont perdues à chaque redémarrage (les scripts Flyway les recréent).
+### MySQL avec Docker
+
+Prérequis : **Docker Desktop** démarré.
+
+```bash
+docker compose up -d
+```
+
+démarre uniquement :
+
+| Conteneur | Accès | Identifiants |
+|---|---|---|
+| `carrental-mysql` (MySQL 8.4) | `localhost:3306` | appli : `carrental` / `carrental` — admin : `root` / `root` |
+| `carrental-phpmyadmin` | http://localhost:8090 | connexion automatique (root) |
+
+Au premier démarrage, `docker/mysql/init.sql` crée les 4 bases et l'utilisateur `carrental`.
+Ensuite on lance les micro-services avec le profil `mysql` :
+- **VS Code** : Run and Debug → **All services (MySQL)** (démarre aussi MySQL si besoin) ;
+- **terminal** : définir `SPRING_PROFILES_ACTIVE=mysql` avant `java -jar ...`
+  (PowerShell : `$env:SPRING_PROFILES_ACTIVE="mysql"`).
+
+Tout dans Docker (MySQL + phpMyAdmin + les 6 micro-services) :
+
+```bash
+./mvnw clean package -DskipTests          # Windows : .\mvnw.cmd clean package -DskipTests
+docker compose --profile app up -d --build
+```
+
+Arrêt : `docker compose --profile app down` (ajouter `-v` pour **effacer** les données et repartir de zéro).
+
+> Le port 3306 est déjà pris (XAMPP, MySQL installé localement) ? Arrêter ce MySQL, ou utiliser
+> `MYSQL_PORT=3307 docker compose up -d` et `DB_PORT=3307` pour les services lancés hors Docker.
 
 ## Documentation Swagger / OpenAPI
 
@@ -131,18 +162,8 @@ La table `flyway_schema_history` montre les migrations appliquées.
 1. Installer les extensions recommandées (VS Code les propose à l'ouverture du dossier) :
    *Extension Pack for Java*, *Spring Boot Extension Pack*, *REST Client*.
 2. Ouvrir le dossier racine, attendre la fin de l'import Maven (barre d'état « Java: Ready »).
-3. Onglet **Run and Debug** (Ctrl+Shift+D) → configuration **All services** → ▶.
+3. Onglet **Run and Debug** (Ctrl+Shift+D) → configuration **All services (H2)** ou **All services (MySQL)** → ▶.
    Les 6 services démarrent ; ils apparaissent dans Eureka (http://localhost:8761) en ~30 s.
-
-### Avec MySQL (profil `mysql`)
-
-```bash
-mvn clean package -DskipTests
-docker compose up --build
-```
-
-ou en local : `java -jar car-service/target/car-service-1.0.0.jar --spring.profiles.active=mysql`
-(variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`).
 
 ## Scénario de démonstration (via la gateway :8888)
 

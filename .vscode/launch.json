@@ -42,11 +42,65 @@
       "request": "launch",
       "mainClass": "com.carrental.gateway.GatewayServiceApplication",
       "projectName": "gateway-service"
+    },
+    {
+      "type": "java",
+      "name": "discovery-service (MySQL)",
+      "request": "launch",
+      "mainClass": "com.carrental.discovery.DiscoveryServiceApplication",
+      "projectName": "discovery-service"
+    },
+    {
+      "type": "java",
+      "name": "auth-service (MySQL)",
+      "request": "launch",
+      "mainClass": "com.carrental.auth.AuthServiceApplication",
+      "projectName": "auth-service",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "mysql"
+      }
+    },
+    {
+      "type": "java",
+      "name": "car-service (MySQL)",
+      "request": "launch",
+      "mainClass": "com.carrental.car.CarServiceApplication",
+      "projectName": "car-service",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "mysql"
+      }
+    },
+    {
+      "type": "java",
+      "name": "customer-service (MySQL)",
+      "request": "launch",
+      "mainClass": "com.carrental.customer.CustomerServiceApplication",
+      "projectName": "customer-service",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "mysql"
+      }
+    },
+    {
+      "type": "java",
+      "name": "rental-service (MySQL)",
+      "request": "launch",
+      "mainClass": "com.carrental.rental.RentalServiceApplication",
+      "projectName": "rental-service",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "mysql"
+      }
+    },
+    {
+      "type": "java",
+      "name": "gateway-service (MySQL)",
+      "request": "launch",
+      "mainClass": "com.carrental.gateway.GatewayServiceApplication",
+      "projectName": "gateway-service"
     }
   ],
   "compounds": [
     {
-      "name": "All services",
+      "name": "All services (H2)",
       "configurations": [
         "discovery-service",
         "auth-service",
@@ -56,6 +110,19 @@
         "gateway-service"
       ],
       "stopAll": true
+    },
+    {
+      "name": "All services (MySQL)",
+      "configurations": [
+        "discovery-service (MySQL)",
+        "auth-service (MySQL)",
+        "car-service (MySQL)",
+        "customer-service (MySQL)",
+        "rental-service (MySQL)",
+        "gateway-service (MySQL)"
+      ],
+      "stopAll": true,
+      "preLaunchTask": "Start MySQL (docker)"
     }
   ]
 }

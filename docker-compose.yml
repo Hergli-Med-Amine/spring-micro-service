@@ -1,13 +1,27 @@
-# Lancement complet avec MySQL :  mvn clean package -DskipTests && docker compose up --build
-x-service: &service
+# ---------------------------------------------------------------------------
+# 1) MySQL + phpMyAdmin seulement (les services sont lancés depuis VS Code) :
+#        docker compose up -d
+#
+# 2) Tout dans Docker (MySQL + phpMyAdmin + les 6 micro-services) :
+#        ./mvnw clean package -DskipTests        (Windows : .\mvnw.cmd ...)
+#        docker compose --profile app up -d --build
+#
+# Arrêt : docker compose --profile app down     (ajouter -v pour effacer les données)
+# ---------------------------------------------------------------------------
+
+x-jwt-secret: &jwt-secret Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=
+
+x-functional-service: &functional-service
+  profiles: ["app"]
   restart: on-failure
-  environment: &env
-    EUREKA_URL: http://discovery-service:8761/eureka
+  environment:
     SPRING_PROFILES_ACTIVE: mysql
     DB_HOST: mysql
-    DB_USER: root
-    DB_PASSWORD: root
-    JWT_SECRET: Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=
+    DB_PORT: 3306
+    DB_USER: carrental
+    DB_PASSWORD: carrental
+    EUREKA_URL: http://discovery-service:8761/eureka
+    JWT_SECRET: *jwt-secret
   depends_on:
     mysql:
       condition: service_healthy
@@ -17,38 +31,68 @@ x-service: &service
 services:
   mysql:
     image: mysql:8.4
+    container_name: carrental-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
-    ports: ["3306:3306"]
+      TZ: UTC
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s
-      retries: 20
+      timeout: 5s
+      retries: 30
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: carrental-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8090:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
 
   discovery-service:
+    profiles: ["app"]
     build: { context: ., args: { SERVICE: discovery-service } }
     ports: ["8761:8761"]
 
   auth-service:
-    <<: *service
+    <<: *functional-service
     build: { context: ., args: { SERVICE: auth-service } }
+    ports: ["8081:8081"]
 
   car-service:
-    <<: *service
+    <<: *functional-service
     build: { context: ., args: { SERVICE: car-service } }
+    ports: ["8082:8082"]
 
   customer-service:
-    <<: *service
+    <<: *functional-service
     build: { context: ., args: { SERVICE: customer-service } }
+    ports: ["8083:8083"]
 
   rental-service:
-    <<: *service
+    <<: *functional-service
     build: { context: ., args: { SERVICE: rental-service } }
+    ports: ["8084:8084"]
 
   gateway-service:
+    profiles: ["app"]
+    restart: on-failure
     build: { context: ., args: { SERVICE: gateway-service } }
     ports: ["8888:8888"]
     environment:
       EUREKA_URL: http://discovery-service:8761/eureka
-      JWT_SECRET: Y2FyLXJlbnRhbC1hZ2VuY3ktbWljcm9zZXJ2aWNlcy1qd3QtaG1hYy1zaGEyNTYtc2VjcmV0LTIwMjY=
+      JWT_SECRET: *jwt-secret
     depends_on: [discovery-service]
+
+volumes:
+  mysql-data:
