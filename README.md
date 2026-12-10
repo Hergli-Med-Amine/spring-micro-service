@@ -33,6 +33,13 @@ Application de gestion d'une agence de location de voitures : **parc automobile*
 | `customer-service`  | 8083 | Clients, permis de conduire, liste noire, éligibilité             | `Customer`| ✅ V1-V2 |
 | `rental-service`    | 8084 | Contrats de location : départ, retour, facturation                | `Rental`  | ✅ V1-V2 |
 
+## Modèle de données
+
+![Diagramme des relations](docs/relations.png)
+
+Source Mermaid : [`docs/relations.mmd`](docs/relations.mmd). Les liens en pointillés sont **logiques** :
+chaque table vit dans la base de son micro-service, il n'y a pas de clé étrangère entre bases.
+
 ## Correspondance avec le cahier des charges
 
 | Exigence | Réalisation |

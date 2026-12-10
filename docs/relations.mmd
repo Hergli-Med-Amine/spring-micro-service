@@ -1,0 +1,42 @@
+erDiagram
+    APP_USER["AppUser  (auth_db)"] {
+        BIGINT id PK
+        VARCHAR username UK
+        VARCHAR password "BCrypt hash"
+        VARCHAR role "USER / ADMIN"
+    }
+    CAR["Car  (car_db)"] {
+        BIGINT id PK
+        VARCHAR registration_number UK
+        VARCHAR brand
+        VARCHAR model
+        VARCHAR category
+        INT mileage
+        DECIMAL daily_price
+        VARCHAR status "AVAILABLE / RENTED / MAINTENANCE"
+    }
+    CUSTOMER["Customer  (customer_db)"] {
+        BIGINT id PK
+        VARCHAR id_card_number UK
+        VARCHAR email UK
+        VARCHAR license_number UK
+        DATE license_issue_date
+        DATE birth_date
+        BOOLEAN blacklisted
+    }
+    RENTAL["Rental  (rental_db)"] {
+        BIGINT id PK
+        BIGINT car_id "logical ref, no FK"
+        BIGINT customer_id "logical ref, no FK"
+        DATE start_date
+        DATE planned_end_date
+        DATE return_date
+        DECIMAL daily_price "snapshot"
+        INT start_mileage "snapshot"
+        INT end_mileage
+        DECIMAL estimated_price
+        DECIMAL final_price
+        VARCHAR status "ONGOING / COMPLETED"
+    }
+    CUSTOMER ||..o{ RENTAL : "rents (max 1 ONGOING)"
+    CAR ||..o{ RENTAL : "is rented in (max 1 ONGOING)"
